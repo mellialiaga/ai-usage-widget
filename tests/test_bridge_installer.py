@@ -63,7 +63,7 @@ class BridgeTests(Env):
         done = subprocess.run([sys.executable, str(ROOT / "claude_statusline.py")],
                               input=json.dumps(PAYLOAD).encode(), capture_output=True, timeout=30)
         self.assertEqual(done.returncode, 0)
-        self.assertIn("5h 9%", done.stdout.decode())
+        self.assertEqual(done.stdout.decode("utf-8").strip(), "[Opus] 5h 9% · 7d 4%")
 
 
 class InstallerTests(Env):
