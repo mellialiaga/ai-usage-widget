@@ -78,12 +78,19 @@ def run_chain(command: str, raw: bytes) -> str | None:
             done = subprocess.run(command, input=raw, capture_output=True, shell=True, timeout=5)
     except (OSError, subprocess.SubprocessError):
         return None
-    return done.stdout.decode("utf-8", errors="replace").rstrip("\n")
+    # Normalise Windows line endings so the chained line looks the same in Claude Code.
+    return done.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n").rstrip("\n")
 
 
 def main(stdin: Any = None, stdout: Any = None) -> int:
     stdin = stdin if stdin is not None else sys.stdin.buffer
-    stdout = stdout if stdout is not None else sys.stdout
+    if stdout is None:
+        # Claude Code reads the status line as UTF-8; Windows consoles default to cp1252.
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+        except (AttributeError, ValueError):
+            pass
+        stdout = sys.stdout
     try:
         raw = stdin.read()
     except Exception:  # noqa: BLE001 - never break the host
