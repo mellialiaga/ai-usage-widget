@@ -1,0 +1,9 @@
+[project]
+name = "ai-usage-widget"
+version = "0.1.0"
+description = "Always-on-top desktop widget for Claude and ChatGPT (Codex) plan usage limits"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.ruff]
+line-length = 140
